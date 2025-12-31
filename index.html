@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Senin İçin Bir Sürpriz</title>
+<style>
+body {
+  margin: 0;
+  padding: 0;
+  background: #ffd6e0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  font-family: 'Georgia', serif;
+  overflow: hidden;
+}
+
+/* Kar taneleri */
+.snowflake {
+  position: fixed;
+  top: -10px;
+  color: white;
+  font-size: 18px;
+  opacity: 0.8;
+  user-select: none;
+  pointer-events: none;
+  animation: fall linear infinite;
+}
+
+/* Akan kalpler */
+.floating-heart {
+  position: fixed;
+  bottom: -20px;
+  color: #ffb3c6;
+  font-size: 22px;
+  opacity: 0.7;
+  user-select: none;
+  pointer-events: none;
+  animation: rise linear infinite;
+}
+
+@keyframes fall {0% { transform: translateY(-10vh) translateX(0); } 100% { transform: translateY(110vh) translateX(20px); }}
+@keyframes rise {0% { transform: translateY(0) translateX(0); opacity:0; } 20% { opacity: 0.7; } 100% { transform: translateY(-120vh) translateX(-20px); opacity:0; }}
+
+.envelope {
+  width: 540px;
+  height: 380px;
+  background: #ff8fab;
+  position: relative;
+  cursor: pointer;
+  border-radius: 10px;
+  box-shadow: 0 6px 15px rgba(0,0,0,0.25);
+  overflow: hidden;
+}
+
+.flap {
+  width: 100%;
+  height: 65%;
+  background: #ffb3c6;
+  position: absolute;
+  top: 0;
+  left: 0;
+  clip-path: polygon(0 0, 100% 0, 50% 85%);
+  border-radius: 10px 10px 0 0;
+  transform-origin: top;
+  transition: transform 1s ease;
+  z-index: 20;
+}
+
+.flap.open { transform: rotateX(-180deg); }
+
+.paper {
+  width: 400px;
+  height: 340px;
+  background-color: #fff;
+  position: absolute;
+  top: 40px;
+  left: 70px;
+  border-radius: 10px;
+  transform: translateY(350px);
+  opacity: 0;
+  transition: transform 1.5s ease, opacity 1s ease;
+  padding: 20px;
+  box-sizing: border-box;
+  font-size: 18px;
+  line-height: 1.5;
+  color: #4a2d35;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+  overflow: visible;
+  z-index: 15;
+  /* Kağıdın arkasına daha belirgin pembe kalpler */
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='40' height='40'><text x='10' y='25' font-size='20' fill='%23ffb3c6' fill-opacity='0.3'>❤</text></svg>");
+  background-repeat: repeat;
+  background-size: 90px 90px;
+}
+
+.paper.show { transform: translateY(70px); opacity: 1; pointer-events: auto; }
+
+#text { white-space: pre-wrap; display: block; }
+
+.click-text {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 28px;
+  color: #fff;
+  font-weight: bold;
+  pointer-events: none;
+  z-index: 25;
+  text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+}
+
+/* Öykü ❤️ Yusuf sağ altta */
+.signature {
+  position: absolute;
+  bottom: 15px;
+  right: 3.5cm; /* PC için pozisyon */
+  font-weight: bold;
+  font-size: 16px;
+  color: #ff4d6d;
+  z-index: 30;
+}
+
+/* Mobil düzeltme */
+@media screen and (max-width: 480px) {
+  .paper {
+    left: 50% !important;
+    transform: translate(-50%, 350px) !important;
+    width: 90% !important;
+  }
+
+  #text {
+    font-size: 16px;
+  }
+
+  .signature {
+    right: 20px;
+    bottom: 10px;
+    font-size: 14px;
+  }
+}
+</style>
+</head>
+<body>
+
+<div class="envelope" id="envelope">
+  <div class="click-text" id="clickText">Bana tıkla ❤️</div>
+  <div class="flap" id="flap"></div>
+  <div class="paper" id="paper">
+    <span id="text"></span>
+  </div>
+  <span class="signature">Öykü ❤️ Yusuf</span>
+</div>
+
+<script>
+const envelope = document.getElementById('envelope');
+const flap = document.getElementById('flap');
+const paper = document.getElementById('paper');
+const textEl = document.getElementById('text');
+const clickText = document.getElementById('clickText');
+
+const message = `Balımm,
+Hayatımın her zerresini güzelleştirdiğin için teşekkür ederim.
+Bu yıl da, önümüzdeki tüm yıllarda da tek dileğim sensin
+Seni seviyorum ❤️`;
+
+let opened = false;
+
+function typeWriter(text, i = 0) {
+    if (i < text.length) {
+        textEl.textContent += text.charAt(i);
+        setTimeout(() => typeWriter(text, i + 1), 30);
+    }
+}
+
+envelope.addEventListener('click', () => {
+    if (opened) return;
+    opened = true;
+
+    clickText.style.display = 'none';
+    flap.classList.add('open');
+
+    setTimeout(() => {
+        paper.classList.add('show');
+        textEl.textContent = '';
+        typeWriter(message);
+    }, 800);
+});
+
+// Arkada akan kar ve kalpler
+function createSnow() {
+    const snow = document.createElement('div');
+    snow.classList.add('snowflake');
+    snow.textContent = '❄';
+    snow.style.left = Math.random() * 100 + 'vw';
+    snow.style.animationDuration = 3 + Math.random() * 5 + 's';
+    snow.style.fontSize = 12 + Math.random() * 14 + 'px';
+    document.body.appendChild(snow);
+    setTimeout(() => snow.remove(), 8000);
+}
+
+function createHeart() {
+    const heart = document.createElement('div');
+    heart.classList.add('floating-heart');
+    heart.textContent = '❤';
+    heart.style.left = Math.random() * 100 + 'vw';
+    heart.style.animationDuration = 4 + Math.random() * 5 + 's';
+    heart.style.fontSize = 14 + Math.random() * 12 + 'px';
+    document.body.appendChild(heart);
+    setTimeout(() => heart.remove(), 9000);
+}
+
+setInterval(createSnow, 300);
+setInterval(createHeart, 900);
+</script>
+</body>
+</html>
